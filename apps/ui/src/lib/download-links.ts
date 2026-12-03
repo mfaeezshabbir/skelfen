@@ -10,6 +10,12 @@ const RELEASES_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/l
 
 export type DownloadPlatform = "windows" | "macos" | "linux" | "web";
 
+export type DownloadFormat = {
+  id: string;
+  label: string;
+  href: string;
+};
+
 export type DownloadOption = {
   id: DownloadPlatform;
   label: string;
@@ -22,19 +28,19 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
   {
     id: "windows",
     label: "Windows",
-    hint: "NSIS / MSI",
+    hint: "Installer formats",
     fallbackHref: RELEASES_LATEST_URL,
   },
   {
     id: "macos",
     label: "macOS",
-    hint: "DMG (Apple Silicon + Intel)",
+    hint: "Apple Silicon / Intel",
     fallbackHref: RELEASES_LATEST_URL,
   },
   {
     id: "linux",
     label: "Linux",
-    hint: "deb / AppImage",
+    hint: "deb / AppImage / rpm",
     fallbackHref: RELEASES_LATEST_URL,
   },
   {
@@ -47,51 +53,80 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
 
 type GhAsset = { name: string; browser_download_url: string };
 
-function pickAsset(assets: GhAsset[], platform: Exclude<DownloadPlatform, "web">): string | null {
-  const name = (n: string) => n.toLowerCase();
-  if (platform === "windows") {
-    const exe = assets.find(
-      (a) => name(a.name).endsWith("-setup.exe") || name(a.name).endsWith(".exe"),
-    );
-    const msi = assets.find((a) => name(a.name).endsWith(".msi"));
-    return (exe ?? msi)?.browser_download_url ?? null;
-  }
-  if (platform === "macos") {
-    const arm = assets.find(
-      (a) => name(a.name).includes("aarch64") && name(a.name).endsWith(".dmg"),
-    );
-    const any = assets.find((a) => name(a.name).endsWith(".dmg"));
-    return (arm ?? any)?.browser_download_url ?? null;
-  }
-  // Prefer .deb for Debian/Ubuntu; AppImage as portable fallback.
-  const deb = assets.find((a) => name(a.name).endsWith(".deb"));
-  const appImage = assets.find((a) => name(a.name).endsWith(".appimage"));
-  return (deb ?? appImage)?.browser_download_url ?? null;
+function asset(
+  assets: GhAsset[],
+  match: (n: string) => boolean,
+  id: string,
+  label: string,
+): DownloadFormat | null {
+  const found = assets.find((a) => match(a.name.toLowerCase()));
+  if (!found) return null;
+  return { id, label, href: found.browser_download_url };
 }
 
-/** Resolve per-platform download URLs from the latest GitHub release. */
-export async function resolveDownloadHrefs(): Promise<Record<DownloadPlatform, string>> {
-  const base: Record<DownloadPlatform, string> = {
-    windows: RELEASES_LATEST_URL,
-    macos: RELEASES_LATEST_URL,
-    linux: RELEASES_LATEST_URL,
-    web: "/projects",
+/** Collect every installer format the user can pick per platform. */
+export function formatsFromAssets(assets: GhAsset[]): Record<DownloadPlatform, DownloadFormat[]> {
+  const n = (s: string) => s.toLowerCase();
+  return {
+    windows: [
+      asset(assets, (name) => name.endsWith("-setup.exe") || name.endsWith(".exe"), "exe", "Setup (.exe)"),
+      asset(assets, (name) => name.endsWith(".msi"), "msi", "MSI"),
+    ].filter((f): f is DownloadFormat => f != null),
+    macos: [
+      asset(
+        assets,
+        (name) => name.includes("aarch64") && name.endsWith(".dmg"),
+        "dmg-arm",
+        "Apple Silicon (.dmg)",
+      ),
+      asset(
+        assets,
+        (name) => name.includes("x64") && name.endsWith(".dmg"),
+        "dmg-intel",
+        "Intel (.dmg)",
+      ),
+      // Fallback if arch isn't in the filename
+      ...(assets.some((a) => n(a.name).includes("aarch64") && n(a.name).endsWith(".dmg"))
+        ? []
+        : [
+            asset(assets, (name) => name.endsWith(".dmg"), "dmg", "Disk image (.dmg)"),
+          ].filter((f): f is DownloadFormat => f != null)),
+    ].filter((f): f is DownloadFormat => f != null),
+    linux: [
+      asset(assets, (name) => name.endsWith(".deb"), "deb", "Debian (.deb)"),
+      asset(assets, (name) => name.endsWith(".appimage"), "appimage", "AppImage"),
+      asset(assets, (name) => name.endsWith(".rpm"), "rpm", "RPM"),
+    ].filter((f): f is DownloadFormat => f != null),
+    web: [{ id: "web", label: "Open editor", href: "/projects" }],
   };
+}
 
+export type ResolvedDownloads = Record<DownloadPlatform, DownloadFormat[]>;
+
+const emptyFormats = (): ResolvedDownloads => ({
+  windows: [{ id: "fallback", label: "Latest release", href: RELEASES_LATEST_URL }],
+  macos: [{ id: "fallback", label: "Latest release", href: RELEASES_LATEST_URL }],
+  linux: [{ id: "fallback", label: "Latest release", href: RELEASES_LATEST_URL }],
+  web: [{ id: "web", label: "Open editor", href: "/projects" }],
+});
+
+/** Resolve per-platform format choices from the latest GitHub release. */
+export async function resolveDownloadFormats(): Promise<ResolvedDownloads> {
+  const fallback = emptyFormats();
   try {
     const res = await fetch(RELEASES_API_URL, {
       headers: { Accept: "application/vnd.github+json" },
     });
-    if (!res.ok) return base;
+    if (!res.ok) return fallback;
     const data = (await res.json()) as { assets?: GhAsset[] };
-    const assets = data.assets ?? [];
+    const resolved = formatsFromAssets(data.assets ?? []);
     return {
-      windows: pickAsset(assets, "windows") ?? base.windows,
-      macos: pickAsset(assets, "macos") ?? base.macos,
-      linux: pickAsset(assets, "linux") ?? base.linux,
-      web: "/projects",
+      windows: resolved.windows.length ? resolved.windows : fallback.windows,
+      macos: resolved.macos.length ? resolved.macos : fallback.macos,
+      linux: resolved.linux.length ? resolved.linux : fallback.linux,
+      web: fallback.web,
     };
   } catch {
-    return base;
+    return fallback;
   }
 }
