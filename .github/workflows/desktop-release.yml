@@ -34,6 +34,10 @@ jobs:
             rust_targets: ""
 
     runs-on: ${{ matrix.platform }}
+    defaults:
+      run:
+        # Git Bash on Windows so crates/build.sh and POSIX one-liners work.
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 

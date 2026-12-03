@@ -9,7 +9,7 @@
     "build": "turbo build",
     "build:desktop": "pnpm --filter @skelfen/desktop build",
     "smoke:desktop": "pnpm --filter @skelfen/desktop smoke",
-    "build:wasm": "cd crates && ./build.sh",
+    "build:wasm": "bash crates/build.sh",
     "lint": "oxlint --type-aware -D correctness",
     "lint:fix": "oxlint --type-aware --fix",
     "format:fix": "oxfmt --write apps packages",
