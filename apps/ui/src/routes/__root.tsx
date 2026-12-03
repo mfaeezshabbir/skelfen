@@ -30,6 +30,20 @@ export const Route = createRootRoute({
       {
         title: "Skelfen - Video Editor",
       },
+      {
+        name: "description",
+        content: "Local-first GPU video editor. Timeline, grade, export on your machine.",
+      },
+      { property: "og:title", content: "Skelfen" },
+      {
+        property: "og:description",
+        content: "Local-first GPU video editor. Timeline, grade, export on your machine.",
+      },
+      { property: "og:image", content: "/og.png" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/og.png" },
+      { name: "theme-color", content: "#0B0F12" },
     ],
     links: [
       // Desktop WebView: skip Google Fonts network round-trip (system UI fonts).
@@ -50,6 +64,11 @@ export const Route = createRootRoute({
               href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap",
             },
           ]),
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
       {
         rel: "stylesheet",
         href: appCss,
