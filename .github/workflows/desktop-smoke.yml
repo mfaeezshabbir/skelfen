@@ -1,0 +1,57 @@
+name: Desktop SPA Smoke
+
+on:
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "apps/ui/**"
+      - "packages/render-engine/**"
+      - "crates/**"
+      - ".github/workflows/desktop-smoke.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "apps/ui/**"
+      - "packages/render-engine/**"
+      - "crates/**"
+      - ".github/workflows/desktop-smoke.yml"
+
+concurrency:
+  group: desktop-smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Prepare SPA + smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: v0.13.1
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build:wasm
+
+      - run: pnpm --filter @skelfen/render-engine build
+
+      - name: Package desktop frontend
+        env:
+          TAURI_ENV_PLATFORM: linux
+        run: pnpm --filter @skelfen/desktop prepare-frontend
+
+      - run: pnpm --filter @skelfen/desktop smoke

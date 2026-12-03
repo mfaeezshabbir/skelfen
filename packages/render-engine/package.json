@@ -1,0 +1,64 @@
+{
+  "name": "@skelfen/render-engine",
+  "version": "0.1.0",
+  "files": [
+    "dist",
+    "wasm"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/snapshot-tester.d.ts",
+      "import": "./dist/testing/snapshot-tester.js"
+    },
+    "./testing/renderer": {
+      "types": "./dist/testing/test-renderer.d.ts",
+      "import": "./dist/testing/test-renderer.js"
+    },
+    "./testing/vitest": {
+      "types": "./dist/testing/vitest-integration.d.ts",
+      "import": "./dist/testing/vitest-integration.js"
+    },
+    "./wasm/compositor": {
+      "types": "./wasm/compositor/compositor.d.ts",
+      "import": "./wasm/compositor/compositor.js"
+    },
+    "./wasm/audio-engine/*": "./wasm/audio-engine/*",
+    "./dist/worklet/*": "./dist/worklet/*"
+  },
+  "scripts": {
+    "build": "tsc && pnpm build:worklet",
+    "build:wasm": "cd ../../crates && ./build.sh",
+    "build:worklet": "tsdown src/worklet/audio-engine.worklet.ts --format iife --out-dir dist/worklet --no-dts",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:browser:watch": "vitest --config vitest.browser.config.ts",
+    "test:ui": "vitest --ui"
+  },
+  "dependencies": {
+    "mediabunny": "^1.51.0"
+  },
+  "devDependencies": {
+    "@types/audioworklet": "^0.0.100",
+    "@types/node": "^26.1.2",
+    "@vitest/browser-playwright": "^4.1.10",
+    "@webgpu/types": "^0.1.71",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "playwright": "^1.62.0",
+    "tsdown": "^0.22.14",
+    "typescript": "^7.0.2",
+    "vite": "catalog:",
+    "vitest": "^4.1.10"
+  }
+}
