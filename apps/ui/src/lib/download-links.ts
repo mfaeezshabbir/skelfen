@@ -34,7 +34,7 @@ export const DOWNLOAD_OPTIONS: DownloadOption[] = [
   {
     id: "linux",
     label: "Linux",
-    hint: "AppImage / deb",
+    hint: "deb / AppImage",
     fallbackHref: RELEASES_LATEST_URL,
   },
   {
@@ -63,9 +63,10 @@ function pickAsset(assets: GhAsset[], platform: Exclude<DownloadPlatform, "web">
     const any = assets.find((a) => name(a.name).endsWith(".dmg"));
     return (arm ?? any)?.browser_download_url ?? null;
   }
-  const appImage = assets.find((a) => name(a.name).endsWith(".appimage"));
+  // Prefer .deb for Debian/Ubuntu; AppImage as portable fallback.
   const deb = assets.find((a) => name(a.name).endsWith(".deb"));
-  return (appImage ?? deb)?.browser_download_url ?? null;
+  const appImage = assets.find((a) => name(a.name).endsWith(".appimage"));
+  return (deb ?? appImage)?.browser_download_url ?? null;
 }
 
 /** Resolve per-platform download URLs from the latest GitHub release. */
