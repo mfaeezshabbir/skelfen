@@ -6,6 +6,8 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT_DIR="${SCRIPT_DIR}/../packages/render-engine/wasm"
 
+cd "$SCRIPT_DIR"
+
 echo "Building WASM modules..."
 
 # Create output directory
