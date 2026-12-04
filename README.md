@@ -2,6 +2,8 @@
 
 A professional-grade NLE video editor that runs in the browser and as a Tauri desktop app, powered by WebGPU and Rust/WASM.
 
+Skelfen is based on [Tooscut](https://github.com/mohebifar/tooscut) by [Mohamad Mohebifar](https://github.com/mohebifar), who wrote the editor, the WebGPU compositor and the Rust/WASM engine. Skelfen adds a Tauri desktop app, a release pipeline for Windows, macOS and Linux installers, and its own branding. See [NOTICE](./NOTICE).
+
 ## Features
 
 - **GPU-Accelerated Rendering** — WebGPU compositing via Rust/WASM
@@ -30,6 +32,4 @@ Pipeline details: [docs/PIPELINE.md](./docs/PIPELINE.md).
 
 ## License
 
-[Skelfen Attribution License](./LICENSE) — Copyright © 2026 Muhammad Faeez Shabbir.
-
-You may copy, modify, and redistribute Skelfen. You must always credit **Muhammad Faeez Shabbir** as the original author, and you may not present this software as your original work without that credit. See [NOTICE](./NOTICE).
+[Elastic License 2.0](./LICENSE), the license of [Tooscut](https://github.com/mohebifar/tooscut), which Skelfen is based on. The licensor is the Tooscut author. See [NOTICE](./NOTICE) for what Skelfen changes.

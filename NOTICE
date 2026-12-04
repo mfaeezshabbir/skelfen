@@ -1,8 +1,14 @@
 Skelfen
-Copyright (c) 2026 Muhammad Faeez Shabbir
 
-Original author: Muhammad Faeez Shabbir
-Source: https://github.com/mfaeezshabbir/skelfen
+Skelfen is based on Tooscut by Mohamad Mohebifar.
+Tooscut: https://github.com/mohebifar/tooscut
 
-This project is licensed under the Skelfen Attribution License (see LICENSE).
-Copies and derivatives must keep credit to Muhammad Faeez Shabbir.
+Tooscut is licensed under the Elastic License 2.0, and so is Skelfen (see LICENSE).
+The licensor is the Tooscut author. All of Tooscut's licensing and copyright notices
+are kept.
+
+Changes in Skelfen, by Muhammad Faeez Shabbir (https://github.com/mfaeezshabbir/skelfen):
+- the Tauri desktop app (apps/desktop)
+- the desktop release pipeline that builds Windows, macOS and Linux installers
+- the download links on the landing page
+- the Skelfen name and branding

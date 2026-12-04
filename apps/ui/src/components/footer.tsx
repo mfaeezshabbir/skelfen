@@ -14,7 +14,20 @@ export function Footer() {
             Skelfen
           </p>
           <p className="mt-2 text-sm text-[var(--landing-steel)]">
-            &copy; {new Date().getFullYear()} Muhammad Faeez Shabbir · Local-first video editing
+            Based on{" "}
+            <a href="https://github.com/mohebifar/tooscut" target="_blank" rel="noreferrer" className="underline">
+              Tooscut
+            </a>{" "}
+            by Mohamad Mohebifar. Licensed under{" "}
+            <a
+              href="https://www.elastic.co/licensing/elastic-license"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              Elastic License 2.0
+            </a>
+            . Skelfen desktop and branding by Muhammad Faeez Shabbir.
           </p>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             <a
